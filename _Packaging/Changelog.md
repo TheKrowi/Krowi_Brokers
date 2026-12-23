@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 2.1
+### Fixed
+- ElvUI: the right-click menu opens without an error when `ElvUI_Options` is disabled, and no longer loads it in combat; the ElvUI options are left out of the menu then
+
+### Changed
+- ElvUI integration version 0 → 1, so this copy replaces an older embedded one
+
 ## 2.0 - 2026-01-14
 ### Changed
 - **Breaking Change**: Migrated from LibStub-based library system to KROWI_LIBMAN library manager
