@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 2.1
+### Fixed
+- Titan Panel: the right-click menu opens without an error when the addon is shown somewhere other than on a Titan bar
+
+### Changed
+- Titan Panel integration version 0 → 1, so this copy replaces an older embedded one
 ## 2.0 - 2026-01-14
 ### Changed
 - **Breaking Change**: Migrated from LibStub-based library system to KROWI_LIBMAN library manager

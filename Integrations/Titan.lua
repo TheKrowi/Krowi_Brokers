@@ -5,7 +5,7 @@
 
 ---@diagnostic disable: undefined-global
 
-local sub, parent = KROWI_LIBMAN:NewSubmodule('Titan', 0)
+local sub, parent = KROWI_LIBMAN:NewSubmodule('Titan', 1)
 if not sub or not parent then return end
 
 local function IsLoaded()
@@ -19,7 +19,7 @@ local function IsFrame(caller)
 
 	while caller do
 		local name = caller:GetName()
-		if name and (name:find('TitanPanel') or name:find(TITAN_PANEL_DISPLAY_PREFIX)) then
+		if name and (name:find('TitanPanel') or TITAN_PANEL_DISPLAY_PREFIX and name:find(TITAN_PANEL_DISPLAY_PREFIX)) then
 			return true
 		end
 		caller = caller:GetParent()

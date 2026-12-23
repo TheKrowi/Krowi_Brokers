@@ -23,7 +23,7 @@ The library registers through Krowi_Util's LibMan, whose `NewLibrary` ends in `L
 - A file upgrades only when its own minor is higher. A newer copy with a higher main minor still skips `ElvUI.lua` while the ElvUI minor is unchanged (`NewSubmodule` returns nothing, `LibMan.lua:71-72`). A higher ElvUI minor alone does upgrade `ElvUI.lua`: the main file's `NewLibrary` still makes the loaded `Krowi_Brokers_2` current (`LibMan.lua:23-24`), and `NewSubmodule` takes the current library as parent (`LibMan.lua:67-68`).
 - `ElvUI.lua` and `Titan.lua` define `RegisterCreateElvUIOptionsMenu` and `RegisterCreateTitanOptionsMenu` on the main library table, and `InitBroker` calls them (`Krowi_Brokers.lua:17-18`): a change to that contract bumps both minors.
 - The `Localization/` files register nothing and no minor reloads them. They attach to `KROWI_LIBMAN:GetCurrentLibrary(true)`, and only the first copy that loads registers strings (Known debt): a new or changed string reaches only players whose first-loaded copy has it.
-- All three minors are `0` and have not changed since 2.0 moved to LibMan. The major `Krowi_Brokers_2` changes only for a breaking change; Krowi_Util hard-codes it for `SetBroker` (`LibMan.lua:111`), so a new major also needs a Krowi_Util release.
+- The main and ElvUI minors are `0` and have not changed since 2.0 moved to LibMan; the Titan minor is `1` since 2.1. The major `Krowi_Brokers_2` changes only for a breaking change; Krowi_Util hard-codes it for `SetBroker` (`LibMan.lua:111`), so a new major also needs a Krowi_Util release.
 
 ## Consumers
 
