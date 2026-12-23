@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - Titan Panel integration version 0 → 1, so this copy replaces an older embedded one
+
 ## 2.0 - 2026-01-14
 ### Changed
 - **Breaking Change**: Migrated from LibStub-based library system to KROWI_LIBMAN library manager
