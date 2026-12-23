@@ -5,7 +5,7 @@
 
 ---@diagnostic disable: undefined-global
 
-local sub, parent = KROWI_LIBMAN:NewSubmodule('ElvUI', 0)
+local sub, parent = KROWI_LIBMAN:NewSubmodule('ElvUI', 1)
 if not sub or not parent then return end
 
 local function GetElvUI()
@@ -40,11 +40,17 @@ local function IsFrame(caller)
 	return false
 end
 
+-- ElvUI's own texts for the options, false while they cannot be had: ElvUI_Options is disabled, or not loaded yet in combat
 local function LoadIntegrationLocale()
 	if not sub.IL then
-		C_AddOns.LoadAddOn('ElvUI_Options')
-		sub.IL = select(2, unpack(GetElvUI().Config))
+		if not C_AddOns.IsAddOnLoaded('ElvUI_Options') then
+			if InCombatLockdown() then return false end
+			C_AddOns.LoadAddOn('ElvUI_Options')
+		end
+		local config = GetElvUI().Config
+		sub.IL = config and select(2, unpack(config))
 	end
+	return sub.IL ~= nil
 end
 
 local function CreateCheckbox(menuBuilder, addonName, _parent, text, key, onRefresh)
@@ -74,7 +80,9 @@ local function CreateOptionsMenu(menuBuilder, menuObj, addonName, caller, onRefr
 		return
 	end
 
-	LoadIntegrationLocale()
+	if not LoadIntegrationLocale() then
+		return
+	end
 
 	menuBuilder:CreateDivider(menuObj)
 
