@@ -44,3 +44,4 @@ None for the fix. For the in-game checks, Krowi ticks ElvUI and ElvUI Libraries 
 ## Out of scope
 - The Titan menu fix, merged already.
 - The library's known debt on event handlers and strings after an upgrade.
+- ElvUI's options window opening when `ElvUI_Options` is loaded for the menu, which it does today too (`CLAUDE.md`, *Known debt*).
