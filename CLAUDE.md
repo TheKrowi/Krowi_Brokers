@@ -6,7 +6,7 @@ There is no build, lint or test step: the library is tested in game through an a
 
 ## Clients and loading
 
-- One TOC, `Krowi_Brokers.toc`, `## Interface: 120000, 110207, 50503, 20505, 11508` (stale, see Known debt). No saved variables, no dependencies. Embedded, the consumer's TOC decides the clients.
+- One TOC, `Krowi_Brokers.toc`, `## Interface: 120107, 50504, 20506, 11509` (2.1). No saved variables, no dependencies. Embedded, the consumer's TOC decides the clients.
 - Load order: `Krowi_Brokers.xml` loads `Krowi_Brokers.lua`, `Integrations\ElvUI.lua`, `Integrations\Titan.lua`, then `Localization\Files.xml` (enUS, the ten other locales, `Shared.lua`). A new `.lua` must be listed in one of those XML files or it never loads.
 - The consumer must load before it: Krowi_Util (`KROWI_LIBMAN`, and the `LocalizationHelper` that `NewLibrary` calls for `InitLocalization`, Krowi_Util `LibMan.lua:37-39`) and LibDataBroker-1.1, looked up when `InitBroker` runs (`Krowi_Brokers.lua:25`). AceLocale-3.0 comes with Krowi_Util; the menu builder is Krowi_Menu's, passed in by the consumer's menu code.
 
@@ -87,5 +87,4 @@ Test through a consumer. The kit's `Deploy.ps1` run here installs a standalone `
 - **A newer copy's strings are never registered when an older copy loaded first.** The upgrade reuses `lib`, and `InitLocalization` returns early because `lib.Localization` exists (Krowi_Util `LocalizationHelper.lua:37`). The old `localeIsLoaded` stays, so `NewDefaultLocale` and `NewLocale` return nothing (`:15`, `:24`) and the locale files stop at `if not L then return end`. Passing `addMore` (`NewDefaultLocale(true)`, `NewLocale('<code>', true)`) lets new keys in, but AceLocale never overwrites an existing enUS value (`AceLocale-3.0.lua:62-69`). Every LibMan library with `InitLocalization` has this.
 - The dispatchers call handlers unprotected (`Krowi_Brokers.lua:59-63`, `:82-86`): one consumer's error skips the remaining consumers' handlers for that event or frame.
 - `Localization/Shared.lua:11` reads `if not lib and not lib.L then return end`: it indexes nil when `lib` is nil and never returns otherwise. Harmless today, because `Krowi_Brokers.lua:8` always sets the current library (`LibMan.lua:24`, `:31`).
-- The TOC's `## Interface` is stale: the live clients are 120105, 50504, 20506 and 11509, and 11.2.7 no longer exists. It sets the standalone upload's game versions and the README badges.
 - `_Packaging/Description.md`, and so `README.md`, gets the library with `KROWI_LIBMAN:GetLibrary('Krowi_Brokers')`, a name that does not exist (it is `Krowi_Brokers_2`; consumers use `SetBroker`), still calls it `Krowi_Brokers-1.0` in the integration sections, and lists `Krowi_MenuBuilder` instead of Krowi_Menu.
