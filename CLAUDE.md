@@ -23,7 +23,7 @@ The library registers through Krowi_Util's LibMan, whose `NewLibrary` ends in `L
 - A file upgrades only when its own minor is higher. A newer copy with a higher main minor still skips `ElvUI.lua` while the ElvUI minor is unchanged (`NewSubmodule` returns nothing, `LibMan.lua:71-72`). A higher ElvUI minor alone does upgrade `ElvUI.lua`: the main file's `NewLibrary` still makes the loaded `Krowi_Brokers_2` current (`LibMan.lua:23-24`), and `NewSubmodule` takes the current library as parent (`LibMan.lua:67-68`).
 - `ElvUI.lua` and `Titan.lua` define `RegisterCreateElvUIOptionsMenu` and `RegisterCreateTitanOptionsMenu` on the main library table, and `InitBroker` calls them (`Krowi_Brokers.lua:17-18`): a change to that contract bumps both minors.
 - The `Localization/` files register nothing and no minor reloads them. They attach to `KROWI_LIBMAN:GetCurrentLibrary(true)`, and only the first copy that loads registers strings (Known debt): a new or changed string reaches only players whose first-loaded copy has it.
-- The main and ElvUI minors are `0` and have not changed since 2.0 moved to LibMan; the Titan minor is `1` since 2.1. The major `Krowi_Brokers_2` changes only for a breaking change; Krowi_Util hard-codes it for `SetBroker` (`LibMan.lua:111`), so a new major also needs a Krowi_Util release.
+- The main minor is `0` and has not changed since 2.0 moved to LibMan; the ElvUI and Titan minors are `1` since 2.1. The major `Krowi_Brokers_2` changes only for a breaking change; Krowi_Util hard-codes it for `SetBroker` (`LibMan.lua:111`), so a new major also needs a Krowi_Util release.
 
 ## Consumers
 
@@ -37,7 +37,7 @@ Krowi_Brokers_Currency, Krowi_Brokers_System and Krowi_Brokers_Time embed it as 
 
 - `InitBroker` (`Krowi_Brokers.lua:14-47`) calls `addon.Menu.Init()` and registers both integration menus when `addon.Menu` exists, calls `addon.Tooltip.Init()` when `addon.Tooltip` exists, builds the LDB data object from `addon.Metadata` (Title, Version, Icon), adds `Update()`, which sets `text` from `addon:GetDisplayText()`, stores it as `addon.LDB`, and registers `onEvent`.
 - One helper frame serves every consumer, the global `Krowi_Brokers_HelperFrame` (`Krowi_Brokers.lua:49-56`). Every handler from `InitBroker` or `RegisterOnEvent` gets every event any consumer registered, as `(event, ...)` without `self`, so handlers filter by event name. `RegisterOnUpdate` handlers get `(elapsed)`.
-- `Integrations/ElvUI.lua` adds its submenu only when ElvUI is loaded and the menu's caller frame sits under a frame whose name contains `ElvUI`. It loads `ElvUI_Options` for ElvUI's own strings and toggles `icon`, `label` and `text` in ElvUI's `global.datatexts.settings['LDB_<addon>']`.
+- `Integrations/ElvUI.lua` adds its submenu only when ElvUI is loaded and the menu's caller frame sits under a frame whose name contains `ElvUI`. It loads `ElvUI_Options` for ElvUI's own strings, never in combat, and leaves the submenu out while those cannot be had; it toggles `icon`, `label` and `text` in ElvUI's `global.datatexts.settings['LDB_<addon>']`.
 - `Integrations/Titan.lua` adds its submenu when `TITAN_ID` exists and the caller sits under a frame whose name contains `TitanPanel` or `TITAN_PANEL_DISPLAY_PREFIX`. It uses Titan's AceLocale strings, toggles `ShowIcon`, `ShowLabelText`, `ShowRegularText` and `DisplayOnRightSide` through Titan's functions, and adds a Hide button.
 
 ## Taint-sensitive areas
@@ -45,7 +45,7 @@ Krowi_Brokers_Currency, Krowi_Brokers_System and Krowi_Brokers_Time embed it as 
 The library touches no Blizzard frame and hooks nothing. Run the `krowi:taint-reviewer` agent after changing:
 
 - the helper frame and its dispatch, which runs every consumer's handlers;
-- `C_AddOns.LoadAddOn('ElvUI_Options')` (`Integrations/ElvUI.lua:45`), which runs while a menu is being built;
+- `C_AddOns.LoadAddOn('ElvUI_Options')` (`Integrations/ElvUI.lua:48`), which runs while a menu is being built;
 - the calls into ElvUI's DataTexts module and Titan's globals (`TitanToggleVar`, `TitanPanel_RemoveButton`, `TitanUtils_AddButtonOnBar`, `TitanPanelButton_UpdateButton`, `TitanPanelRightClickMenu_Hide`) from menu clicks. Titan marks the internals these use as subject to change.
 
 The three broker addons fill Blizzard's shared `GameTooltip` from addon code, which the baseline review (2026-10-17) found plausible but unconfirmed as a trigger of the 12.x LayoutFrame "secret number value" errors (WoWUIBugs #811). A private tooltip provided here would remove that for all three at once.
@@ -82,7 +82,7 @@ Test through a consumer. The kit's `Deploy.ps1` run here installs a standalone `
 
 ## Known debt (verified 2026-10-17)
 
-- Right-clicking a broker on an ElvUI datatext errors when `ElvUI_Options` is disabled: `C_AddOns.LoadAddOn('ElvUI_Options')` fails, `GetElvUI().Config` is nil and `unpack(nil)` throws (`Integrations/ElvUI.lua:45-46`). It also loads `ElvUI_Options` in combat, which ElvUI's own `ToggleOptions` refuses. Check the load result and `Config`, and skip the submenu in combat.
+- The first right-click of a session on an ElvUI bar, out of combat with `ElvUI_Options` enabled but not loaded, also opens ElvUI's options window: `ElvUI_Options/Game/load.lua:4` runs `E:ExecuteOptions` as it loads (ElvUI 16.04, seen in game on 2026-12-24). Texts of the library's own for the three labels would remove the load.
 - **Handlers do not survive an upgrade.** The handler lists are file locals (`Krowi_Brokers.lua:58`, `:81`), but the helper frame lives on `lib` and gets its scripts only once (`:76-78`, `:91-93`). Every consumer calls `InitBroker` while loading, so after the first bump of `Krowi_Brokers_2`, a newer copy that loads after an older one puts its consumer's handlers in a list nothing reads, and that broker never gets an event. Fix it with that bump: keep the lists on `lib`, and chain the old copy's script, whose list cannot be reached.
 - **A newer copy's strings are never registered when an older copy loaded first.** The upgrade reuses `lib`, and `InitLocalization` returns early because `lib.Localization` exists (Krowi_Util `LocalizationHelper.lua:37`). The old `localeIsLoaded` stays, so `NewDefaultLocale` and `NewLocale` return nothing (`:15`, `:24`) and the locale files stop at `if not L then return end`. Passing `addMore` (`NewDefaultLocale(true)`, `NewLocale('<code>', true)`) lets new keys in, but AceLocale never overwrites an existing enUS value (`AceLocale-3.0.lua:62-69`). Every LibMan library with `InitLocalization` has this.
 - The dispatchers call handlers unprotected (`Krowi_Brokers.lua:59-63`, `:82-86`): one consumer's error skips the remaining consumers' handlers for that event or frame.
