@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 2.1
+## 2.1 - 2026-12-24
 ### Fixed
 - ElvUI: the right-click menu opens without an error when `ElvUI_Options` is disabled, and no longer loads it in combat; the ElvUI options are left out of the menu then
 - Titan Panel: the right-click menu opens without an error when the addon is shown somewhere other than on a Titan bar
