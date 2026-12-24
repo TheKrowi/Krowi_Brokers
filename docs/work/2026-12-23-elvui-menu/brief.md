@@ -1,6 +1,6 @@
 # Brief: The right-click menu opens without ElvUI Options
 Asked by Krowi. Source: the review of 2026-12-23, asked for together with its fixes; split off from [2026-12-23-review-fixes](../2026-12-23-review-fixes/brief.md).
-Status: signed (agent, 2026-12-23)
+Status: done, signed (agent, 2026-12-23)
 
 ## What you want and why
 With ElvUI on and `ElvUI_Options` disabled, right-clicking a Krowi broker on an ElvUI bar gives an error and no menu.
