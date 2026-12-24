@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - ElvUI and Titan Panel integration versions 0 → 1, so this copy replaces an older embedded one
+- Updated supported interfaces: `120000, 110207 → 120107` (Midnight 12.1.7), `50503 → 50504` (Mists Classic), `20505 → 20506` (Burning Crusade Anniversary), `11508 → 11509` (Classic Era)
 
 ## 2.0 - 2026-01-14
 ### Changed

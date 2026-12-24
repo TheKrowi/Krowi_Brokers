@@ -3,9 +3,9 @@
 #    Licensed under the terms of the LICENSE file in this repository.
 #
 
-## Interface: 120000, 110207, 50503, 20505, 11508
+## Interface: 120107, 50504, 20506, 11509
 ## Title: Krowi's |cFF1D92C2Brokers|r
-## Version: 2.0
+## Version: 2.1
 ## Author: Krowi
 ## Notes: A lightweight library for initializing LibDataBroker data sources with integrated event handling and custom callbacks
 ## X-Slug: krowi-brokers
